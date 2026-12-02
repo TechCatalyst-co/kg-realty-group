@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Bed, Bath, Maximize2, MapPin, SlidersHorizontal, Eye } from 'lucide-react';
 import { PropertyListing } from '../types';
-import { FEATURED_LISTINGS } from '../data/realtyData';
+import { FEATURED_LISTINGS } from '../data/realtyData';import { createRoot } from "react-dom/client"
+import { BuyingBuddyWidget } from '@buyingbuddy/react';
 
 interface FeaturedListingsSectionProps {
   onSelectListing: (listing: PropertyListing) => void;
@@ -23,15 +24,8 @@ export const FeaturedListingsSection: React.FC<FeaturedListingsSectionProps> = (
           </h2>
           <div className="w-16 h-0.5 bg-neutral-300 mx-auto mt-3" />
 
-        </div>
+          <BuyingBuddyWidget type="ListingShowcase" filter="layout:immersive+listing_status:active,coming-soon+login-panel:false+header-menu:false+limit:6+order:agent_first+order_id:CV35153" />
 
-        <div className="mb-10 overflow-hidden rounded-xs border border-neutral-200 bg-neutral-50">
-          <iframe
-            title="CRMLS agent listings"
-            src="https://apexidx.com/idx_lite/featured-offices/EN_LA/52881_OFFICE/story_orderBy/desc_order/1_p"
-            className="block h-[1000px] w-full"
-            loading="eager"
-          />
         </div>
 
       </div>
