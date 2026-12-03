@@ -43,9 +43,9 @@ export const Footer: React.FC = () => {
 
           {/* Quick Links */}
           <div className="space-y-3">
-            <h4 className="text-white font-bold text-xs tracking-wider uppercase font-display">
+            <h2 className="text-white font-bold text-xs tracking-wider uppercase font-display">
               Navigation
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs">
               <li><a href={sectionHref('featured-listings')} className="hover:text-white transition-colors">Browse Listings</a></li>
               <li><a href={sectionHref('home-value')} className="hover:text-white transition-colors">Home Valuation</a></li>
@@ -60,9 +60,9 @@ export const Footer: React.FC = () => {
 
           {/* Specialties */}
           <div className="space-y-3">
-            <h4 className="text-white font-bold text-xs tracking-wider uppercase font-display">
+            <h2 className="text-white font-bold text-xs tracking-wider uppercase font-display">
               Our Specialties
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs">
               {BUSINESS_DATA.specialties.map((spec, i) => (
                 <li key={i} className="text-neutral-400">
@@ -78,9 +78,9 @@ export const Footer: React.FC = () => {
 
           {/* Top Service Areas */}
           <div className="space-y-3">
-            <h4 className="text-white font-bold text-xs tracking-wider uppercase font-display">
+            <h2 className="text-white font-bold text-xs tracking-wider uppercase font-display">
               Key Service Areas
-            </h4>
+            </h2>
             <ul className="space-y-1.5 text-[11px]">
               {BUSINESS_DATA.service_areas.slice(0, 6).map((area, i) => (
                 <li key={i} className="text-neutral-400">

@@ -31,8 +31,9 @@ export const StatsBanner: React.FC = () => {
   ];
 
   return (
-    <section id="featured-stats" className="bg-neutral-900 text-white py-8 border-y border-neutral-800">
+    <section id="featured-stats" aria-labelledby="featured-stats-heading" className="bg-neutral-900 text-white py-8 border-y border-neutral-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <h2 id="featured-stats-heading" className="sr-only">KG Realty Group by the numbers</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-4 divide-y md:divide-y-0 md:divide-x divide-neutral-800">
           {stats.map((stat, idx) => {
             const Icon = stat.icon;
@@ -44,7 +45,7 @@ export const StatsBanner: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-brand-gold-light mb-1.5">
-                  <Icon className="w-4 h-4" />
+                  <Icon aria-hidden="true" className="w-4 h-4" />
                   <span className="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase font-display text-neutral-400">
                     {stat.label}
                   </span>

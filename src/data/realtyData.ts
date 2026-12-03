@@ -369,3 +369,21 @@ export const TESTIMONIALS: Testimonial[] = [
     type: "Zillow Review"
   }
 ];
+
+export const LISTING_SPECIALTIES = [
+  "Luxury Listings",
+  "Multi-Family Listings",
+  "Commercial Listings",
+  "Probate/Distressed Listings",
+  "Divorce Real Estate",
+  "Investment Properties"
+];
+
+export const BUYER_SPECIALTIES = [
+  "Residential",
+  "Multi-Family",
+  "Commercial",
+  "Investment Properties",
+  "First Time Buyers",
+  "Down Payment Assistance"
+];

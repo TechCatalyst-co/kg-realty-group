@@ -1,4 +1,5 @@
 import React from 'react';
+import { BUYER_SPECIALTIES, LISTING_SPECIALTIES } from '../data/realtyData';
 
 export const HeroSection: React.FC = () => {
   return (
@@ -7,6 +8,10 @@ export const HeroSection: React.FC = () => {
         src="/chino-hills-home-exterior.jpg"
         alt=""
         aria-hidden="true"
+        width={2000}
+        height={1333}
+        fetchPriority="high"
+        decoding="async"
         className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-ink/90 via-brand-ink/75 to-brand-ink lg:bg-gradient-to-r lg:from-brand-ink/95 lg:via-brand-ink/80 lg:to-brand-ink/95" />
@@ -17,7 +22,7 @@ export const HeroSection: React.FC = () => {
             KG Realty Group | Chino Hills, California
           </p>
           <h1 className="max-w-lg text-balance font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-            Your Local<br />Real Estate Expert
+            Your Chino Hills<br />Real Estate Expert
           </h1>
           <p className="mt-5 max-w-lg text-pretty text-sm leading-relaxed text-neutral-300 sm:text-base">
             Kevin Gonzalez helps sellers and buyers move forward with clear, personal guidance.
@@ -63,12 +68,9 @@ export const HeroSection: React.FC = () => {
                 Listing Specialist
               </h2>
               <ul className="space-y-2 font-medium">
-                <li className="border-l border-brand-gold/70 pl-2.5">Luxury Listings</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Multi-Family Listings</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Commercial Listings</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Probate/Distressed Listings</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Divorce Real Estate</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Investment Properties</li>
+                {LISTING_SPECIALTIES.map((item) => (
+                  <li key={item} className="border-l border-brand-gold/70 pl-2.5">{item}</li>
+                ))}
               </ul>
             </section>
             <section aria-labelledby="buyers-specialties-heading">
@@ -76,12 +78,9 @@ export const HeroSection: React.FC = () => {
                 Buyer's Agent
               </h2>
               <ul className="space-y-2 font-medium">
-                <li className="border-l border-brand-gold/70 pl-2.5">Residential</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Multi-Family</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Commercial</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Investment Properties</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">First Time Buyers</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Down Payment Assistance</li>
+                {BUYER_SPECIALTIES.map((item) => (
+                  <li key={item} className="border-l border-brand-gold/70 pl-2.5">{item}</li>
+                ))}
               </ul>
             </section>
           </div>
