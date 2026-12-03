@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Phone, Mail, MapPin, CheckCircle2, Send, Clock } from 'lucide-react';
 import { BUSINESS_DATA } from '../data/realtyData';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
-import { submitLeadForm } from '../lib/formspree';
+import { submitLead, type LeadHubFormKey } from '../lib/leadhub';
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -44,14 +44,24 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     setSubmitting(true);
     setSubmitError('');
 
+    const isHomeValuation = prefilledTopic?.startsWith('Home Valuation');
     const formType = isPreApproval
       ? 'EquitySmart Home Loans pre-approval request'
-      : prefilledTopic?.startsWith('Home Valuation')
+      : isHomeValuation
       ? 'Home valuation request'
       : 'Contact modal inquiry';
+    const tokenKey: LeadHubFormKey = isPreApproval ? 'PRE_APPROVAL' : isHomeValuation ? 'HOME_VALUATION' : 'CONTACT';
 
     try {
-      await submitLeadForm(formType, { name, email, phone, message });
+      await submitLead({
+        tokenKey,
+        formType,
+        name,
+        email,
+        phone,
+        message,
+        fallbackFields: { name, email, phone, message },
+      });
       setSent(true);
     } catch {
       setSubmitError('Your message could not be sent. Please try again.');

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, Shield, Calendar, UserCheck } from 'lucide-react';
 import { BUSINESS_DATA } from '../data/realtyData';
-import { submitLeadForm } from '../lib/formspree';
+import { submitLead } from '../lib/leadhub';
 
 export const ContactAndHoursSection: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -22,7 +22,15 @@ export const ContactAndHoursSection: React.FC = () => {
     setSubmitError('');
 
     try {
-      await submitLeadForm('Website contact form', formData);
+      await submitLead({
+        tokenKey: 'CONTACT',
+        formType: 'Website contact form',
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        message: `Interest: ${formData.interest}\n\n${formData.message}`,
+        fallbackFields: formData,
+      });
       setSubmitted(true);
     } catch {
       setSubmitError('Your message could not be sent. Please try again.');

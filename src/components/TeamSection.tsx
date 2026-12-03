@@ -2,78 +2,12 @@ import React, { useCallback, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Award, Calendar, CheckCircle2, Send, Star, UserRound, X } from 'lucide-react';
 import { BUSINESS_DATA } from '../data/realtyData';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
-import { submitLeadForm } from '../lib/formspree';
+import { TEAM_PROFILES, type TeamProfile } from '../data/team';
+import { agentTokenKey, submitLead } from '../lib/leadhub';
 
 const EMPTY_BOOKING_FORM = { name: '', email: '', phone: '', message: '' };
 
-interface TeamProfile {
-  id: string;
-  name: string;
-  role: string;
-  image?: string;
-  objectPosition?: string;
-  zillowUrl: string;
-  bio: string[];
-}
-
-const TEAM_PROFILES: TeamProfile[] = [
-  {
-    id: 'edwin-villalba',
-    name: 'Edwin Villalba',
-    role: 'Realtor',
-    image: '/edwin_vaillalbalara_headshot.png',
-    objectPosition: 'center 12%',
-    zillowUrl: 'https://www.zillow.com/profile/edwinkgrealtygroup',
-    bio: [
-      'I’m passionate about helping families achieve homeownership and making the real estate process as smooth and straightforward as possible. I work with first-time homebuyers, sellers, and investors, including those exploring down payment assistance programs. Whether buying, selling, or investing, I’m committed to providing the guidance, dedication, and support you deserve every step of the way.',
-    ],
-  },
-  {
-    id: 'ruben-mora-jr',
-    name: 'Ruben Mora Jr.',
-    role: 'Realtor',
-    image: 'https://photos.zillowstatic.com/fp/03d2545599ad01b9254b78f4d33a2863-h_l.jpg',
-    zillowUrl: 'https://www.zillow.com/profile/Ruben%20Mora%20Jr',
-    bio: [
-      'I’m a dedicated and values-driven realtor committed to making your homeownership dreams a reality. With a passion for helping others, I prioritize transparency, integrity, and personalized service in every real estate transaction. I’m all about fostering relationships and creating positive experiences.',
-      'With a strong moral compass, I aim to empower clients with the knowledge and support they need to confidently navigate the real estate journey.',
-      'As your trusted realtor, I believe in open communication and have a client-centered mindset. Whether you’re a first-time homebuyer, an investor, or simply looking to upgrade, I’m here to guide you through the process.',
-      'Let’s embark on this exciting journey together and get it done!',
-    ],
-  },
-  {
-    id: 'joseph-razo',
-    name: 'Joseph Razo',
-    role: 'Realtor',
-    image: 'https://photos.zillowstatic.com/fp/632fb161cc87591f52b389a23b8fd534-h_l.jpg',
-    zillowUrl: 'https://www.zillow.com/profile/josephkgrealtygroup',
-    bio: [
-      'First and foremost, I am here to accomplish one thing: your family’s real estate objectives. Whether you are selling your home, buying for the first time, or looking for an investment property, I will be with you every step of the way.',
-      'Integrity, tenacity, attention to detail, and a highly developed network of real estate professionals are how I will get the job done for you.',
-      'Give me a call and let’s make your real estate intentions a reality.',
-    ],
-  },
-  {
-    id: 'jay-lopez',
-    name: 'Jay Lopez',
-    role: 'Realtor',
-    image: 'https://photos.zillowstatic.com/fp/442f736b153bcb5c29b5602fa844f113-h_l.jpg',
-    zillowUrl: 'https://www.zillow.com/profile/juana857',
-    bio: [
-      'My name is Jay Lopez, and I am thrilled to be your real estate agent! My goal is to give you the best experience possible as you embark on this new journey. I pride myself on giving you the best customer service as I use my expertise in this industry to help fulfill all your wants and needs. I take pride in working all over Southern California because there is no other place out there like it. I will reside here for as long as I live.',
-      'I enjoy hanging out with my son and family during my free time. I also love watching sports, traveling, and working out.',
-      'I look forward to working with you as a team!',
-    ],
-  },
-  {
-    id: 'vanessa-corona',
-    name: 'Vanessa Corona',
-    role: 'Realtor',
-    image: 'https://photos.zillowstatic.com/fp/9122a6dbf4108492a3517e691e7b4d5d-h_l.jpg',
-    zillowUrl: 'https://www.zillow.com/profile/Vanessa%20V%20Corona',
-    bio: ['Profile details coming soon.'],
-  },
-];
+const firstNameOf = (profile: TeamProfile) => profile.name.split(' ')[0];
 
 const TeamMemberPortrait: React.FC<{ profile: TeamProfile; className: string }> = ({ profile, className }) => {
   const [imageUnavailable, setImageUnavailable] = useState(false);
@@ -122,7 +56,16 @@ export const TeamSection: React.FC = () => {
     setBookingError('');
 
     try {
-      await submitLeadForm(`Appointment request for ${selectedProfile.name}`, bookingForm);
+      const formType = `Appointment request for ${selectedProfile.name}`;
+      await submitLead({
+        tokenKey: agentTokenKey(selectedProfile.id),
+        formType,
+        name: bookingForm.name,
+        email: bookingForm.email,
+        phone: bookingForm.phone,
+        message: `${formType}:\n\n${bookingForm.message}`,
+        fallbackFields: bookingForm,
+      });
       setBookingForm(EMPTY_BOOKING_FORM);
       setBookingSubmitted(true);
     } catch {
@@ -273,14 +216,17 @@ export const TeamSection: React.FC = () => {
                     </p>
                   </div>
                 ) : (
-                  <form onSubmit={handleBookingSubmit} className="space-y-4">
+                  <form onSubmit={handleBookingSubmit} className="space-y-4" aria-labelledby={`${selectedProfile.id}-booking-title`}>
+                    <h4 id={`${selectedProfile.id}-booking-title`} className="font-display text-lg font-bold text-white">
+                      Book an appointment with {firstNameOf(selectedProfile)}
+                    </h4>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="ruben-booking-name" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
+                        <label htmlFor={`${selectedProfile.id}-booking-name`} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
                           Full name
                         </label>
                         <input
-                          id="ruben-booking-name"
+                          id={`${selectedProfile.id}-booking-name`}
                           type="text"
                           autoComplete="name"
                           required
@@ -291,11 +237,11 @@ export const TeamSection: React.FC = () => {
                         />
                       </div>
                       <div>
-                        <label htmlFor="ruben-booking-email" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
+                        <label htmlFor={`${selectedProfile.id}-booking-email`} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
                           Email address
                         </label>
                         <input
-                          id="ruben-booking-email"
+                          id={`${selectedProfile.id}-booking-email`}
                           type="email"
                           autoComplete="email"
                           required
@@ -306,11 +252,11 @@ export const TeamSection: React.FC = () => {
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <label htmlFor="ruben-booking-phone" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
+                        <label htmlFor={`${selectedProfile.id}-booking-phone`} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
                           Phone number
                         </label>
                         <input
-                          id="ruben-booking-phone"
+                          id={`${selectedProfile.id}-booking-phone`}
                           type="tel"
                           autoComplete="tel"
                           required
@@ -322,11 +268,11 @@ export const TeamSection: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="agent-booking-note" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
+                      <label htmlFor={`${selectedProfile.id}-booking-note`} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
                         How can I help?
                       </label>
                       <textarea
-                        id="agent-booking-note"
+                        id={`${selectedProfile.id}-booking-note`}
                         rows={4}
                         required
                         value={bookingForm.message}
@@ -340,7 +286,7 @@ export const TeamSection: React.FC = () => {
                       disabled={isBookingSubmitting}
                       className="inline-flex min-h-11 items-center justify-center gap-2 bg-brand-gold px-5 py-2.5 text-sm font-bold text-brand-ink transition-colors hover:bg-brand-gold-light disabled:cursor-wait disabled:opacity-70"
                     >
-                      {isBookingSubmitting ? 'Sending request...' : 'Send appointment request'}
+                      {isBookingSubmitting ? 'Sending request...' : `Send request to ${firstNameOf(selectedProfile)}`}
                       <Send aria-hidden="true" className="h-4 w-4" />
                     </button>
                     {bookingError && <p role="alert" className="text-sm font-medium text-red-300">{bookingError}</p>}
