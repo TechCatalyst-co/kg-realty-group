@@ -322,16 +322,16 @@ export const TeamSection: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="ruben-booking-note" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
-                        How can Ruben help?
+                      <label htmlFor="agent-booking-note" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-200">
+                        How can I help?
                       </label>
                       <textarea
-                        id="ruben-booking-note"
+                        id="agent-booking-note"
                         rows={4}
                         required
                         value={bookingForm.message}
                         onChange={(event) => setBookingForm({ ...bookingForm, message: event.target.value })}
-                        placeholder="Tell Ruben what you’re looking for, your preferred area, or when you’d like to discuss buying or selling a home."
+                        placeholder="Tell me what you’re looking for, your preferred area, or when you’d like to discuss buying or selling a home."
                         className="w-full resize-y border border-neutral-600 bg-neutral-900 px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-400 focus:border-brand-gold focus:outline-none"
                       />
                     </div>
