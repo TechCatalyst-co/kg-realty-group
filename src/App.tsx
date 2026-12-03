@@ -5,6 +5,7 @@ import { StatsBanner } from './components/StatsBanner';
 import { FeaturedListingsSection } from './components/FeaturedListingsSection';
 import { HomeValuationBanner } from './components/HomeValuationBanner';
 import { TestimonialsSection } from './components/TestimonialsSection';
+import { TeamSection } from './components/TeamSection';
 import { ContactAndHoursSection } from './components/ContactAndHoursSection';
 import { Footer } from './components/Footer';
 import { ListingModal } from './components/ListingModal';
@@ -34,7 +35,7 @@ export default function App() {
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-3 focus:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           Skip to main content
         </a>
-        <Navbar onOpenContact={() => setIsContactOpen(true)} />
+        <Navbar onOpenContact={() => { setContactTopic('Pre-Approval'); setIsContactOpen(true); }} />
         {currentPath === '/accessibility' && <AccessibilityStatement />}
         {currentPath === '/privacy-policy' && <PrivacyPolicy />}
         {currentPath === '/do-not-sell' && <DoNotSell />}
@@ -58,7 +59,7 @@ export default function App() {
       {/* Header & Navbar */}
       <Navbar
         onOpenContact={() => {
-          setContactTopic('General Real Estate Inquiry');
+          setContactTopic('Pre-Approval');
           setIsContactOpen(true);
         }}
       />
@@ -71,16 +72,19 @@ export default function App() {
         {/* Performance & Business Stats Banner */}
         <StatsBanner />
 
+        {/* Home Valuation Banner matching bottom of Screenshot 4 */}
+        <HomeValuationBanner onOpenValuationModal={handleOpenValuationModal} />
+
         {/* Featured Listings Section matching Screenshots 2 & 4 */}
         <FeaturedListingsSection
           onSelectListing={(listing) => setSelectedListing(listing)}
         />
 
-        {/* Home Valuation Banner matching bottom of Screenshot 4 */}
-        <HomeValuationBanner onOpenValuationModal={handleOpenValuationModal} />
-
         {/* Testimonials Section */}
         <TestimonialsSection />
+
+        {/* Team Section */}
+        <TeamSection />
 
         {/* Office Hours & Contact Form Section */}
         <ContactAndHoursSection />
@@ -101,7 +105,7 @@ export default function App() {
         }}
       />
 
-      {/* Let's Talk / Contact Modal */}
+      {/* Contact and pre-approval modal */}
       <ContactModal
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}

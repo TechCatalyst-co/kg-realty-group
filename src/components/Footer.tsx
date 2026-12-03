@@ -98,7 +98,6 @@ export const Footer: React.FC = () => {
       {/* Disclaimers and MLS Compliance */}
       <div className="bg-black py-6 border-t border-neutral-900 text-[11px] text-neutral-400">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-3">
-          <BuyingBuddyWidget type="Disclaimer" />
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="font-bold text-neutral-200">

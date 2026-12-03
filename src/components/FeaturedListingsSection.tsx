@@ -24,8 +24,7 @@ export const FeaturedListingsSection: React.FC<FeaturedListingsSectionProps> = (
           </h2>
           <div className="w-16 h-0.5 bg-neutral-300 mx-auto mt-3" />
 
-          <BuyingBuddyWidget type="ListingShowcase" filter="layout:immersive+listing_status:active,coming-soon+login-panel:false+header-menu:false+limit:6+order:agent_first+order_id:CV35153" />
-
+        <BuyingBuddyWidget type="ListingShowcase" filter="layout:immersive+listing_status:active,coming-soon+limit:6+order:price" />
         </div>
 
       </div>

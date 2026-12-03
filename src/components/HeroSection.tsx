@@ -12,18 +12,18 @@ export const HeroSection: React.FC = () => {
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-ink/90 via-brand-ink/75 to-brand-ink lg:bg-gradient-to-r lg:from-brand-ink/95 lg:via-brand-ink/80 lg:to-brand-ink/95" />
 
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-5 py-12 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)] lg:gap-12 lg:px-12 lg:py-16">
-        <div>
+        <div className="flex flex-col items-center text-center">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-brand-gold-light">
             KG Realty Group | Chino Hills, California
           </p>
-          <h1 className="max-w-xl font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-            Local real estate. Personal guidance.
+          <h1 className="max-w-lg text-balance font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
+            Your Local<br />Real Estate Expert
           </h1>
-          <p className="mt-5 max-w-lg text-sm leading-relaxed text-neutral-300 sm:text-base">
-            Kevin Gonzalez helps buyers and sellers move forward with clear, personal guidance.
+          <p className="mt-5 max-w-lg text-pretty text-sm leading-relaxed text-neutral-300 sm:text-base">
+            Kevin Gonzalez helps sellers and buyers move forward with clear, personal guidance.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
               href="#featured-listings"
               className="inline-flex min-h-12 items-center justify-center bg-brand-gold px-6 py-3 text-sm font-bold uppercase tracking-wide text-brand-ink transition-colors hover:bg-brand-gold-light active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-light"
@@ -63,10 +63,10 @@ export const HeroSection: React.FC = () => {
                 Listing Specialist
               </h2>
               <ul className="space-y-2 font-medium">
-                <li className="border-l border-brand-gold/70 pl-2.5">Luxury Properties</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Multi-Family</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Commercial</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Probate/Distressed</li>
+                <li className="border-l border-brand-gold/70 pl-2.5">Luxury Listings</li>
+                <li className="border-l border-brand-gold/70 pl-2.5">Multi-Family Listings</li>
+                <li className="border-l border-brand-gold/70 pl-2.5">Commercial Listings</li>
+                <li className="border-l border-brand-gold/70 pl-2.5">Probate/Distressed Listings</li>
                 <li className="border-l border-brand-gold/70 pl-2.5">Divorce Real Estate</li>
                 <li className="border-l border-brand-gold/70 pl-2.5">Investment Properties</li>
               </ul>
@@ -76,8 +76,8 @@ export const HeroSection: React.FC = () => {
                 Buyer's Agent
               </h2>
               <ul className="space-y-2 font-medium">
-                <li className="border-l border-brand-gold/70 pl-2.5">Luxury Property Listings</li>
-                <li className="border-l border-brand-gold/70 pl-2.5">Multi-Family Listings</li>
+                <li className="border-l border-brand-gold/70 pl-2.5">Residential</li>
+                <li className="border-l border-brand-gold/70 pl-2.5">Multi-Family</li>
                 <li className="border-l border-brand-gold/70 pl-2.5">Commercial</li>
                 <li className="border-l border-brand-gold/70 pl-2.5">Investment Properties</li>
                 <li className="border-l border-brand-gold/70 pl-2.5">First Time Buyers</li>

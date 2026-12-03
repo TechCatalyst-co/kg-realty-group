@@ -24,6 +24,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [invalidFields, setInvalidFields] = useState<Record<string, boolean>>({});
+  const isPreApproval = prefilledTopic === 'Pre-Approval';
 
   useEffect(() => {
     if (isOpen) {
@@ -43,7 +44,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     setSubmitting(true);
     setSubmitError('');
 
-    const formType = prefilledTopic?.startsWith('Home Valuation')
+    const formType = isPreApproval
+      ? 'EquitySmart Home Loans pre-approval request'
+      : prefilledTopic?.startsWith('Home Valuation')
       ? 'Home valuation request'
       : 'Contact modal inquiry';
 
@@ -69,12 +72,17 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               referrerPolicy="no-referrer"
             />
             <div>
-              <span className="text-[10px] uppercase tracking-widest text-brand-gold-light font-bold font-display">
-                KG Realty Group • eXp Realty
-              </span>
-              <h3 id="contact-dialog-title" className="text-lg font-bold font-display">
-                Let's Talk Real Estate
-              </h3>
+              {isPreApproval ? (
+                <>
+                  <span className="text-[10px] uppercase tracking-widest text-brand-gold-light font-bold font-display">Home financing</span>
+                  <h3 id="contact-dialog-title" className="text-lg font-bold font-display">Get Pre-Approved</h3>
+                </>
+              ) : (
+                <>
+                  <span className="text-[10px] uppercase tracking-widest text-brand-gold-light font-bold font-display">KG Realty Group • eXp Realty</span>
+                  <h3 id="contact-dialog-title" className="text-lg font-bold font-display">Let's Talk Real Estate</h3>
+                </>
+              )}
             </div>
           </div>
           <button
@@ -87,6 +95,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({
           </button>
         </div>
 
+        {isPreApproval && (
+          <div className="px-6 pt-5 flex items-center gap-4">
+            <img src="/equitysmart-home-loans.png" alt="EquitySmart Home Loans" className="h-20 w-20 shrink-0 rounded-full object-cover" />
+            <p className="text-sm text-neutral-600">Take the first step toward homeownership. Share your contact details and EquitySmart Home Loans can follow up about your pre-approval options.</p>
+          </div>
+        )}
+
         <div className="p-6">
           {sent ? (
             <div className="py-8 text-center space-y-3">
@@ -95,7 +110,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                 Thank you, {name || 'Client'}!
               </h4>
               <p className="text-sm text-neutral-600 max-w-xs mx-auto">
-                Kevin Gonzalez has received your inquiry and will call or email you directly.
+                {isPreApproval
+                  ? 'Your pre-approval request has been received. The EquitySmart Home Loans team will follow up with you about next steps.'
+                  : 'Kevin Gonzalez has received your inquiry and will call or email you directly.'}
               </p>
               <button
                 onClick={onClose}
@@ -108,7 +125,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label htmlFor="modal-contact-name" className="block text-xs font-bold uppercase tracking-wider text-neutral-700 font-display mb-1">
-                  Your Full Name *
+                  {isPreApproval ? 'Full Name *' : 'Your Full Name *'}
                 </label>
                 <input
                   id="modal-contact-name"
@@ -179,7 +196,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
 
               <div>
                 <label htmlFor="modal-contact-message" className="block text-xs font-bold uppercase tracking-wider text-neutral-700 font-display mb-1">
-                  Message / Questions
+                  {isPreApproval ? 'Financing Questions or Timing' : 'Message / Questions'}
                 </label>
                 <textarea
                   id="modal-contact-message"
@@ -194,7 +211,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                     setMessage(e.target.value);
                     setInvalidFields((fields) => ({ ...fields, message: false }));
                   }}
-                  placeholder="Tell us what you are looking for..."
+                  placeholder={isPreApproval ? 'Share your questions or when you hope to buy...' : 'Tell us what you are looking for...'}
                   className="w-full px-3.5 py-2 text-sm bg-neutral-50 border border-neutral-300 rounded-xs focus:bg-white focus:border-brand-gold-deep"
                 />
                 <p id="modal-contact-message-error" role={invalidFields.message ? 'alert' : undefined} className={invalidFields.message ? 'mt-1 text-xs text-red-700' : 'sr-only'}>Enter a message for the team.</p>
@@ -206,7 +223,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   disabled={submitting}
                   className="w-full bg-brand-ink hover:bg-brand-charcoal text-brand-gold-light py-3 text-xs font-bold uppercase tracking-wider rounded-xs transition-colors cursor-pointer"
                 >
-                  {submitting ? 'Sending...' : 'Submit & Connect With Kevin'}
+                  {submitting ? 'Sending...' : isPreApproval ? 'Request Pre-Approval Follow-Up' : 'Submit & Connect With Kevin'}
                 </button>
                 {submitError && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{submitError}</p>}
                 <p className="mt-3 text-[11px] leading-relaxed text-neutral-500">
