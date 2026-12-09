@@ -7,6 +7,7 @@ export interface TeamProfile {
   id: string;
   name: string;
   role: string;
+  dreNumber: string;
   image?: string;
   objectPosition?: string;
   zillowUrl: string;
@@ -18,6 +19,7 @@ export const TEAM_PROFILES: TeamProfile[] = [
     id: 'edwin-villalba',
     name: 'Edwin Villalba',
     role: 'Realtor',
+    dreNumber: '02148576',
     image: '/edwin_vaillalbalara_headshot.png',
     objectPosition: 'center 12%',
     zillowUrl: 'https://www.zillow.com/profile/edwinkgrealtygroup',
@@ -29,6 +31,7 @@ export const TEAM_PROFILES: TeamProfile[] = [
     id: 'ruben-mora-jr',
     name: 'Ruben Mora Jr.',
     role: 'Realtor',
+    dreNumber: '02087898',
     image: 'https://photos.zillowstatic.com/fp/03d2545599ad01b9254b78f4d33a2863-h_l.jpg',
     zillowUrl: 'https://www.zillow.com/profile/Ruben%20Mora%20Jr',
     bio: [
@@ -42,6 +45,7 @@ export const TEAM_PROFILES: TeamProfile[] = [
     id: 'joseph-razo',
     name: 'Joseph Razo',
     role: 'Realtor',
+    dreNumber: '01933396',
     image: 'https://photos.zillowstatic.com/fp/632fb161cc87591f52b389a23b8fd534-h_l.jpg',
     zillowUrl: 'https://www.zillow.com/profile/josephkgrealtygroup',
     bio: [
@@ -54,6 +58,7 @@ export const TEAM_PROFILES: TeamProfile[] = [
     id: 'jay-lopez',
     name: 'Jay Lopez',
     role: 'Realtor',
+    dreNumber: '02162495',
     image: 'https://photos.zillowstatic.com/fp/442f736b153bcb5c29b5602fa844f113-h_l.jpg',
     zillowUrl: 'https://www.zillow.com/profile/juana857',
     bio: [
@@ -66,8 +71,9 @@ export const TEAM_PROFILES: TeamProfile[] = [
     id: 'vanessa-corona',
     name: 'Vanessa Corona',
     role: 'Realtor',
+    dreNumber: '01705594',
     image: 'https://photos.zillowstatic.com/fp/9122a6dbf4108492a3517e691e7b4d5d-h_l.jpg',
     zillowUrl: 'https://www.zillow.com/profile/Vanessa%20V%20Corona',
-    bio: ['Profile details coming soon.'],
+    bio: ['More Than Real Estate. Building Futures. With over 20 years of experience in the mortgage and real estate industry, I have built my career around one purpose: helping families achieve homeownership, build equity, and create lasting financial opportunities for future generations. My journey began in the mortgage industry, where I developed a deep understanding of home financing and the importance of making smart financial decisions. As my passion for helping people grew, I expanded into real estate, allowing me to bring together both sides of the homeownership journey. But my passion for this industry goes beyond business. It comes from my own story. I grew up in Mexico and lived there until I was 11 years old, when my parents made the courageous decision to move our family to the United States in pursuit of a better life and greater opportunities. Their sacrifices, dedication, and determination taught me the value of hard work, perseverance, and building a better future for the next generation. Those values continue to guide me today. I understand that purchasing a home is one of the biggest milestones in a family’s life. It’s more than a transaction or an investment. It’s a place to create memories, establish stability, build financial security, and create a legacy that can be passed down for generations. Whether you’re buying your first home, upgrading to accommodate your growing family, purchasing an investment property, or exploring your options, I’m committed to guiding you with knowledge, honesty, and personalized attention. With experience in both mortgage lending and real estate, I bring a unique perspective to every client relationship. I believe in educating, empowering, and advocating for my clients so they can make confident decisions every step of the way. To me, success isn’t simply about closing a transaction. It’s about earning your trust, building lasting relationships, and knowing I’ve helped make a meaningful difference in your family’s future. Your goals are my priority. Your homeownership journey is my passion. And helping families build a legacy through real estate is what drives me every day. I’d be honored to help you take the next step toward your real estate goals.'],
   },
 ];

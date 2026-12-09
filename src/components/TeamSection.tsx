@@ -180,7 +180,9 @@ export const TeamSection: React.FC = () => {
                   className="h-12 w-12 rounded-full border border-brand-gold/70 object-cover"
                 />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-brand-gold-light">{selectedProfile.role}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-brand-gold-light">
+                  {selectedProfile.role} - DRE# {selectedProfile.dreNumber}
+                </p>
                   <h3 id="team-member-dialog-title" className="font-display text-lg font-bold text-white sm:text-xl">
                     {selectedProfile.name}
                   </h3>
