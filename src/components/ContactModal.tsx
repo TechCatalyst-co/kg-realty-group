@@ -3,6 +3,7 @@ import { X, Phone, Mail, MapPin, CheckCircle2, Send, Clock } from 'lucide-react'
 import { BUSINESS_DATA } from '../data/realtyData';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 import { submitLead, type LeadHubFormKey } from '../lib/leadhub';
+import vanessaHeadshot from '../assets/images/vanessa-corona-avatar.jpg';
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [invalidFields, setInvalidFields] = useState<Record<string, boolean>>({});
+  const [loanType, setLoanType] = useState('');
   const isPreApproval = prefilledTopic === 'Pre-Approval';
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
       : 'Contact modal inquiry';
     const tokenKey: LeadHubFormKey = isPreApproval ? 'PRE_APPROVAL' : isHomeValuation ? 'HOME_VALUATION' : 'CONTACT';
 
+    const finalMessage = message + (loanType ? `\nLoan Type: ${loanType}` : '');
     try {
       await submitLead({
         tokenKey,
@@ -59,8 +62,8 @@ export const ContactModal: React.FC<ContactModalProps> = ({
         name,
         email,
         phone,
-        message,
-        fallbackFields: { name, email, phone, message },
+        message: finalMessage,
+        fallbackFields: { name, email, phone, message: finalMessage },
       });
       setSent(true);
     } catch {
@@ -76,7 +79,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 bg-neutral-900 text-white">
           <div className="flex items-center gap-3">
             <img
-              src="/kevin_gonzalez.jpg"
+              src={vanessaHeadshot}
               alt={`${BUSINESS_DATA.lead}, lead agent at KG Realty Group`}
               className="w-11 h-11 rounded-full object-cover border-2 border-brand-gold shrink-0"
               referrerPolicy="no-referrer"
@@ -224,7 +227,38 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   placeholder={isPreApproval ? 'Share your questions or when you hope to buy...' : 'Tell us what you are looking for...'}
                   className="w-full px-3.5 py-2 text-sm bg-neutral-50 border border-neutral-300 rounded-xs focus:bg-white focus:border-brand-gold-deep"
                 />
-                <p id="modal-contact-message-error" role={invalidFields.message ? 'alert' : undefined} className={invalidFields.message ? 'mt-1 text-xs text-red-700' : 'sr-only'}>Enter a message for the team.</p>
+                <p id="modal-contact-message-error" role={invalidFields.message ? 'alert' : undefined} className={invalidFields.message ? 'mt-1 text-xs text-red-700' : 'sr-only'}>Enter a message for the team.                </p>
+              </div>
+
+              <div>
+                <label htmlFor="modal-contact-loan-type" className="block text-xs font-bold uppercase tracking-wider text-neutral-700 font-display mb-1">
+                  Loan Types *
+                </label>
+                <select
+                  id="modal-contact-loan-type"
+                  name="loanType"
+                  value={loanType}
+                  onChange={(e) => {
+                    setLoanType(e.target.value);
+                  }}
+                  className="w-full px-3.5 py-2 text-sm bg-neutral-50 border border-neutral-300 rounded-xs focus:bg-white focus:border-brand-gold-deep"
+                >
+                  <option value="">Select a loan type</option>
+                  <option value="FHA">FHA</option>
+                  <option value="VA">VA</option>
+                  <option value="Down Payment Assistance">Down Payment Assistance</option>
+                  <option value="Conventional">Conventional</option>
+                  <option value="Jumbo">Jumbo</option>
+                  <option value="Bank Statement Only">Bank Statement Only</option>
+                  <option value="DSCR">DSCR</option>
+                  <option value="P&L Only">P&L Only</option>
+                  <option value="Rate/Term Refinance">Rate/Term Refinance</option>
+                  <option value="Cash-Out Refinance">Cash-Out Refinance</option>
+                  <option value="HELOC">HELOC</option>
+                  <option value="Reverse Mortgage">Reverse Mortgage</option>
+                  <option value="Hard Money">Hard Money</option>
+                  <option value="Fix & Flip">Fix & Flip</option>
+                </select>
               </div>
 
               <div className="pt-2">
