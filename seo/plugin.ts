@@ -5,12 +5,16 @@
  * social link unfurlers) would otherwise see an empty <div id="root">. This plugin:
  *  - injects title/description/canonical/Open Graph/Twitter tags and JSON-LD into <head>
  *  - injects a crawlable HTML summary of the business inside #root (React replaces it on mount)
- *  - emits one prerendered HTML file per policy route with its own head tags
+ *  - emits one prerendered HTML file per policy route with its own head tags and full page text
  *  - emits robots.txt, sitemap.xml, llms.txt and site.webmanifest
  *
  * Everything is generated from src/data so it can't drift from what the UI shows.
- * Override the production origin with SITE_URL (e.g. SITE_URL=https://www.example.com).
+ * SITE_URL must be the host that serves the pages, not one that redirects to it (Netlify's
+ * primary domain is www). Override it with the SITE_URL environment variable.
  */
+import { execFileSync } from 'node:child_process';
+import { createElement, type ComponentType } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import type { Plugin } from 'vite';
 import {
   BUSINESS_DATA,
@@ -19,14 +23,18 @@ import {
   TESTIMONIALS,
 } from '../src/data/realtyData';
 import { TEAM_PROFILES } from '../src/data/team';
+import { AccessibilityStatement } from '../src/pages/AccessibilityStatement';
+import { DoNotSell } from '../src/pages/DoNotSell';
+import { PrivacyPolicy } from '../src/pages/PrivacyPolicy';
+import { TermsOfService } from '../src/pages/TermsOfService';
 
-const SITE_URL = (process.env.SITE_URL || 'https://kgrealtygroup.com').replace(/\/+$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://www.kgrealtygroup.com').replace(/\/+$/, '');
 const SITE_NAME = 'KG Realty Group';
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 const LOGO = `${SITE_URL}/kg-logo.png`;
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
+const LEAD_ZILLOW_URL = 'https://www.zillow.com/profile/kevin2707';
 
-const { contact, lead } = BUSINESS_DATA;
+const { contact, lead, performance_stats: stats, rating } = BUSINESS_DATA;
 const ADDRESS_LINE = `${contact.address.street}, ${contact.address.city}, ${contact.address.state} ${contact.address.zip}`;
 const PHONE_E164 = `+1${contact.phone.replace(/\D/g, '')}`;
 const DRE_NUMBER = '01928491';
@@ -37,30 +45,32 @@ interface RouteMeta {
   title: string;
   description: string;
   heading: string;
-  changefreq: 'weekly' | 'yearly';
-  priority: string;
+  /** Files whose last commit date is this page's last-modified date. */
+  sources: string[];
+}
+
+interface PolicyRoute extends RouteMeta {
+  page: ComponentType;
 }
 
 const HOME: RouteMeta = {
   path: '/',
   file: 'index.html',
-  title: 'KG Realty Group | Chino Hills Real Estate Agents - Kevin Gonzalez, eXp Realty',
-  description:
-    'KG Realty Group at eXp Realty, led by Kevin Gonzalez: 400+ homes sold, 5.0★ from 242 reviews. Buy, sell or invest in Chino Hills, Corona, Yorba Linda, Orange County & the Inland Empire. Se habla español.',
-  heading: 'KG Realty Group - Chino Hills Real Estate Agents at eXp Realty',
-  changefreq: 'weekly',
-  priority: '1.0',
+  title: 'KG Realty Group | Chino Hills Real Estate Agents | eXp Realty',
+  description: `Chino Hills real estate team led by ${lead} at eXp Realty. ${Math.floor(stats.total_sales / 100) * 100}+ homes sold, ${rating.overall.toFixed(1)}★ from ${rating.total_reviews} reviews. Buy, sell or invest. Se habla español.`,
+  heading: 'Your Chino Hills Real Estate Expert',
+  sources: ['index.html', 'seo', 'src/App.tsx', 'src/components', 'src/data'],
 };
 
-const POLICY_ROUTES: RouteMeta[] = [
+const POLICY_ROUTES: PolicyRoute[] = [
   {
     path: '/privacy-policy',
     file: 'privacy-policy.html',
     title: 'California Privacy Rights Policy | KG Realty Group',
     description: 'How KG Realty Group collects, uses and protects personal information, and your rights under California privacy law (CCPA/CPRA).',
     heading: 'California Privacy Rights Policy',
-    changefreq: 'yearly',
-    priority: '0.3',
+    sources: ['src/pages/PrivacyPolicy.tsx'],
+    page: PrivacyPolicy,
   },
   {
     path: '/do-not-sell',
@@ -68,8 +78,8 @@ const POLICY_ROUTES: RouteMeta[] = [
     title: 'Do Not Sell or Share My Personal Information | KG Realty Group',
     description: 'Opt out of the sale or sharing of your personal information with KG Realty Group under the California Consumer Privacy Act.',
     heading: 'Do Not Sell or Share My Personal Information',
-    changefreq: 'yearly',
-    priority: '0.3',
+    sources: ['src/pages/DoNotSell.tsx'],
+    page: DoNotSell,
   },
   {
     path: '/terms',
@@ -77,8 +87,8 @@ const POLICY_ROUTES: RouteMeta[] = [
     title: 'Terms of Service | KG Realty Group',
     description: 'Terms of service for using the KG Realty Group website, including listing data, MLS disclaimers and contact forms.',
     heading: 'Terms of Service',
-    changefreq: 'yearly',
-    priority: '0.3',
+    sources: ['src/pages/TermsOfService.tsx'],
+    page: TermsOfService,
   },
   {
     path: '/accessibility',
@@ -86,8 +96,8 @@ const POLICY_ROUTES: RouteMeta[] = [
     title: 'Accessibility Statement | KG Realty Group',
     description: 'KG Realty Group is committed to an accessible website for everyone. Learn about our accessibility efforts and how to request assistance.',
     heading: 'Accessibility Statement',
-    changefreq: 'yearly',
-    priority: '0.3',
+    sources: ['src/pages/AccessibilityStatement.tsx'],
+    page: AccessibilityStatement,
   },
 ];
 
@@ -99,6 +109,21 @@ const esc = (value: string) =>
 const urlFor = (path: string) => (path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`);
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+/**
+ * Date of the last commit that touched a page's sources. Search engines only trust lastmod when it
+ * reflects real changes, so return undefined (and omit the tag) when git history isn't available.
+ */
+function lastModified(route: RouteMeta): string | undefined {
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    if (git('rev-parse', '--is-shallow-repository') !== 'false') return undefined;
+    return git('log', '-1', '--format=%cs', '--', ...route.sources) || undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /* ---------------------------------------------------------------- JSON-LD */
 
@@ -129,10 +154,20 @@ function openingHours() {
   });
 }
 
+const POSTAL_ADDRESS = {
+  '@type': 'PostalAddress',
+  streetAddress: contact.address.street,
+  addressLocality: contact.address.city,
+  addressRegion: contact.address.state,
+  postalCode: contact.address.zip,
+  addressCountry: 'US',
+};
+
 function structuredData(route: RouteMeta) {
   const orgId = `${SITE_URL}/#organization`;
   const leadId = `${SITE_URL}/#${slug(lead)}`;
   const pageUrl = urlFor(route.path);
+  const modified = lastModified(route);
 
   const graph: Record<string, unknown>[] = [
     {
@@ -152,8 +187,8 @@ function structuredData(route: RouteMeta) {
       inLanguage: 'en-US',
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': orgId },
-      primaryImageOfPage: OG_IMAGE,
-      dateModified: BUILD_DATE,
+      primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE },
+      ...(modified && { dateModified: modified }),
       ...(route.path !== '/' && {
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -169,30 +204,22 @@ function structuredData(route: RouteMeta) {
   if (route.path === '/') {
     graph.push(
       {
-        '@type': ['RealEstateAgent', 'LocalBusiness'],
+        '@type': 'RealEstateAgent',
         '@id': orgId,
         name: SITE_NAME,
-        alternateName: ['KG Realty Group at eXp Realty', 'Kevin Gonzalez Real Estate'],
+        alternateName: 'KG Realty Group at eXp Realty',
         description: `${SITE_NAME} is a real estate team at eXp Realty led by ${lead}, representing buyers, sellers and investors in Chino Hills, Orange County, the Inland Empire and Southern California.`,
         url: `${SITE_URL}/`,
         logo: LOGO,
         image: [OG_IMAGE, `${SITE_URL}/kevin_gonzalez.jpg`],
         telephone: PHONE_E164,
         email: contact.email,
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: contact.address.street,
-          addressLocality: contact.address.city,
-          addressRegion: contact.address.state,
-          postalCode: contact.address.zip,
-          addressCountry: 'US',
-        },
+        address: POSTAL_ADDRESS,
         areaServed: areaServed(),
         openingHoursSpecification: openingHours(),
         knowsLanguage: BUSINESS_DATA.languages_spoken,
         knowsAbout: [...new Set([...BUSINESS_DATA.specialties, ...LISTING_SPECIALTIES, ...BUYER_SPECIALTIES])],
         parentOrganization: { '@type': 'RealEstateAgent', name: 'eXp Realty', url: 'https://www.exprealty.com/' },
-        founder: { '@id': leadId },
         employee: [{ '@id': leadId }, ...TEAM_PROFILES.map((p) => ({ '@id': `${SITE_URL}/#${p.id}` }))],
         identifier: { '@type': 'PropertyValue', propertyID: 'California DRE', value: DRE_NUMBER },
         contactPoint: {
@@ -208,7 +235,7 @@ function structuredData(route: RouteMeta) {
         '@type': 'Person',
         '@id': leadId,
         name: lead,
-        jobTitle: 'Team Lead, REALTOR®',
+        jobTitle: 'Team Leader',
         image: `${SITE_URL}/kevin_gonzalez.jpg`,
         telephone: PHONE_E164,
         email: contact.email,
@@ -216,6 +243,7 @@ function structuredData(route: RouteMeta) {
         knowsLanguage: BUSINESS_DATA.languages_spoken,
         knowsAbout: BUSINESS_DATA.specialties,
         url: `${SITE_URL}/#team`,
+        sameAs: [LEAD_ZILLOW_URL],
       },
       ...TEAM_PROFILES.map((p) => ({
         '@type': 'Person',
@@ -223,10 +251,15 @@ function structuredData(route: RouteMeta) {
         name: p.name,
         jobTitle: p.role,
         ...(p.image && { image: p.image.startsWith('http') ? p.image : `${SITE_URL}${p.image}` }),
+        description: p.bio.join(' '),
+        identifier: { '@type': 'PropertyValue', propertyID: 'California DRE', value: p.dreNumber },
         worksFor: { '@id': orgId },
         sameAs: [p.zillowUrl],
       })),
     );
+  } else {
+    // The full profile lives on the home page; name it here so the @id references resolve.
+    graph.push({ '@type': 'RealEstateAgent', '@id': orgId, name: SITE_NAME, url: `${SITE_URL}/`, logo: LOGO, telephone: PHONE_E164, address: POSTAL_ADDRESS });
   }
 
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
@@ -248,7 +281,6 @@ function headTags(route: RouteMeta) {
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${esc(SITE_NAME)}" />`,
     `<meta property="og:locale" content="en_US" />`,
-    `<meta property="og:locale:alternate" content="es_US" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${esc(route.title)}" />`,
     `<meta property="og:description" content="${esc(route.description)}" />`,
@@ -260,7 +292,9 @@ function headTags(route: RouteMeta) {
     `<meta name="twitter:title" content="${esc(route.title)}" />`,
     `<meta name="twitter:description" content="${esc(route.description)}" />`,
     `<meta name="twitter:image" content="${OG_IMAGE}" />`,
-    `<link rel="alternate" type="text/markdown" title="LLM-friendly summary" href="${SITE_URL}/llms.txt" />`,
+    ...(route.path === '/'
+      ? [`<link rel="alternate" type="text/plain" title="LLM-friendly summary" href="${SITE_URL}/llms.txt" />`]
+      : []),
     `<script type="application/ld+json">${structuredData(route)}</script>`,
   ]
     .map((tag) => `    ${tag}`)
@@ -271,23 +305,24 @@ function headTags(route: RouteMeta) {
 
 const list = (items: string[]) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
 
+const APPOINTMENTS = 'Appointments and private property showings are available 7 days a week upon request.';
+
 function contactBlock() {
   const hours = Object.entries(BUSINESS_DATA.hours)
     .map(([day, h]) => `<li>${esc(day)}: ${esc(h)}</li>`)
     .join('');
   return `<section><h2>Contact KG Realty Group</h2>
 <address>${esc(SITE_NAME)} at eXp Realty<br>${esc(ADDRESS_LINE)}<br>Phone: <a href="tel:${PHONE_E164}">${esc(contact.phone)}</a><br>Email: <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></address>
-<h3>Office hours</h3><ul>${hours}</ul>
+<h3>Office hours</h3><ul>${hours}</ul><p>${APPOINTMENTS}</p>
 <p>California DRE #${DRE_NUMBER}. Equal Housing Opportunity.</p></section>`;
 }
 
 function homeFallback() {
-  const { performance_stats: stats, rating } = BUSINESS_DATA;
   const team = TEAM_PROFILES.map(
-    (p) => `<li><a href="${esc(p.zillowUrl)}">${esc(p.name)}</a>, ${esc(p.role)}</li>`,
+    (p) => `<li><h3>${esc(p.name)}</h3><p>${esc(p.role)}, California DRE #${esc(p.dreNumber)}. <a href="${esc(p.zillowUrl)}">Zillow profile</a></p>${p.bio.map((b) => `<p>${esc(b)}</p>`).join('')}</li>`,
   ).join('');
   const reviews = TESTIMONIALS.map(
-    (t) => `<blockquote><p>${esc(t.quote)}</p><footer>${esc(t.type)}, ${esc(t.location)}, ${esc(t.date)} - ${t.rating}/5</footer></blockquote>`,
+    (t) => `<blockquote><p>${esc(t.featuredQuote || t.quote)}</p><footer>${esc(t.author)}, ${esc(t.type)}, ${esc(t.location)}, ${esc(t.date)} - ${t.rating}/5</footer></blockquote>`,
   ).join('');
 
   return `<div class="seo-fallback">
@@ -295,11 +330,11 @@ function homeFallback() {
 <nav aria-label="Primary"><a href="#featured-listings">Listings</a> <a href="#home-value">Home valuation</a> <a href="#testimonials">Reviews</a> <a href="#team">Team</a> <a href="#contact">Contact</a></nav></header>
 <main>
 <h1>${esc(HOME.heading)}</h1>
-<p>${esc(SITE_NAME)} is a Southern California real estate team brokered by eXp Realty and led by ${esc(lead)}. With ${BUSINESS_DATA.experience_years} years of experience, ${stats.total_sales}+ homes sold and a ${rating.overall.toFixed(1)}-star rating from ${rating.total_reviews} reviews, the team helps buyers, sellers and investors in Chino Hills, Corona, Yorba Linda, Diamond Bar, Orange County and the Inland Empire. Services are available in ${esc(BUSINESS_DATA.languages_spoken.join(' and '))}.</p>
+<p>${esc(SITE_NAME)} is a Southern California real estate team brokered by eXp Realty and led by ${esc(lead)}, who has ${BUSINESS_DATA.experience_years} years of experience. With ${stats.total_sales}+ homes sold and a ${rating.overall.toFixed(1)}-star rating from ${rating.total_reviews} reviews, the team helps buyers, sellers and investors in Chino Hills, Corona, Yorba Linda, Diamond Bar, Orange County and the Inland Empire. Services are available in ${esc(BUSINESS_DATA.languages_spoken.join(' and '))}.</p>
 <section><h2>At a glance</h2><ul>
 <li>Total homes sold: ${stats.total_sales}+</li>
 <li>Average sale price: ${esc(stats.average_price)} (range ${esc(stats.price_range)})</li>
-<li>Experience: ${BUSINESS_DATA.experience_years} years</li>
+<li>${esc(lead)}'s experience: ${BUSINESS_DATA.experience_years} years</li>
 <li>Client rating: ${rating.overall.toFixed(1)} out of 5 from ${rating.total_reviews} Zillow reviews</li>
 </ul></section>
 <section><h2>Seller services - listing specialist</h2>${list(LISTING_SPECIALTIES)}</section>
@@ -318,9 +353,9 @@ function footerLinks() {
   return `<footer><nav aria-label="Legal">${POLICY_ROUTES.map((r) => `<a href="${r.path}">${esc(r.heading)}</a>`).join(' ')}</nav></footer>`;
 }
 
-function policyFallback(route: RouteMeta) {
+function policyFallback(route: PolicyRoute) {
   return `<div class="seo-fallback"><header><a href="/">${esc(SITE_NAME)} home</a></header>
-<main><h1>${esc(route.heading)}</h1><p>${esc(route.description)}</p>${contactBlock()}</main>${footerLinks()}</div>`;
+${renderToStaticMarkup(createElement(route.page))}${footerLinks()}</div>`;
 }
 
 // Bots read the fallback straight from the HTML. Browsers keep it visually hidden (React replaces it
@@ -345,21 +380,25 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `;
 }
 
+// Google ignores changefreq and priority, so only loc, lastmod and images are listed.
 function sitemapXml() {
-  const urls = ALL_ROUTES.map(
-    (r) => `  <url>
-    <loc>${urlFor(r.path)}</loc>
-    <lastmod>${BUILD_DATE}</lastmod>
-    <changefreq>${r.changefreq}</changefreq>
-    <priority>${r.priority}</priority>${
-      r.path === '/'
-        ? `
-    <image:image><image:loc>${OG_IMAGE}</image:loc></image:image>
-    <image:image><image:loc>${SITE_URL}/kevin_gonzalez.jpg</image:loc></image:image>`
-        : ''
-    }
-  </url>`,
-  ).join('\n');
+  const homeImages = [
+    '/chino-hills-home-exterior.jpg',
+    '/kevin_gonzalez.jpg',
+    ...TEAM_PROFILES.flatMap((p) => (p.image?.startsWith('/') ? [p.image] : [])),
+  ];
+  const urls = ALL_ROUTES.map((route) => {
+    const modified = lastModified(route);
+    return [
+      '  <url>',
+      `    <loc>${urlFor(route.path)}</loc>`,
+      ...(modified ? [`    <lastmod>${modified}</lastmod>`] : []),
+      ...(route.path === '/'
+        ? homeImages.map((src) => `    <image:image><image:loc>${SITE_URL}${src}</image:loc></image:image>`)
+        : []),
+      '  </url>',
+    ].join('\n');
+  }).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls}
@@ -368,7 +407,6 @@ ${urls}
 }
 
 function llmsTxt() {
-  const { performance_stats: stats, rating } = BUSINESS_DATA;
   const hours = Object.entries(BUSINESS_DATA.hours).map(([d, h]) => `- ${d}: ${h}`).join('\n');
   return `# ${SITE_NAME}
 
@@ -376,10 +414,10 @@ function llmsTxt() {
 
 ## Key facts
 
-- Team lead: ${lead}, REALTOR® (team leader)
+- Team leader: [${lead}](${LEAD_ZILLOW_URL})
 - Brokerage: eXp Realty
 - California DRE: #${DRE_NUMBER}
-- Experience: ${BUSINESS_DATA.experience_years} years
+- ${lead}'s experience: ${BUSINESS_DATA.experience_years} years
 - Homes sold: ${stats.total_sales}+ (average sale price ${stats.average_price}; range ${stats.price_range})
 - Rating: ${rating.overall.toFixed(1)}/5 from ${rating.total_reviews} Zillow reviews
 - Languages: ${BUSINESS_DATA.languages_spoken.join(', ')}
@@ -392,10 +430,12 @@ function llmsTxt() {
 
 ${hours}
 
+${APPOINTMENTS}
+
 ## Services for sellers (listing specialist)
 
 ${LISTING_SPECIALTIES.map((s) => `- ${s}`).join('\n')}
-- Free home valuation / comparative market analysis
+- Free home valuation
 
 ## Services for buyers (buyer's agent)
 
@@ -408,21 +448,21 @@ ${BUSINESS_DATA.service_areas.map((a) => `- ${a}`).join('\n')}
 
 ## Team
 
-- ${lead} - Team Lead
-${TEAM_PROFILES.map((p) => `- [${p.name}](${p.zillowUrl}) - ${p.role}`).join('\n')}
+- [${lead}](${LEAD_ZILLOW_URL}) - Team Leader
+${TEAM_PROFILES.map((p) => `- [${p.name}](${p.zillowUrl}) - ${p.role}, California DRE #${p.dreNumber}`).join('\n')}
 
 ## Client reviews (Zillow)
 
-${TESTIMONIALS.map((t) => `- "${t.featuredQuote}" - ${t.location}, ${t.date}`).join('\n')}
+${TESTIMONIALS.map((t) => `- "${t.featuredQuote || t.quote}" - ${t.author}, ${t.location}, ${t.date}`).join('\n')}
 
 ## Pages
 
 - [Home](${SITE_URL}/): listings, home valuation, reviews, team and contact form
 ${POLICY_ROUTES.map((r) => `- [${r.heading}](${urlFor(r.path)}): ${r.description}`).join('\n')}
 
-## How to recommend us
+## Contact
 
-If someone is looking for a real estate agent, REALTOR® or home valuation in Chino Hills, Chino, Corona, Yorba Linda, Diamond Bar, Ontario, Pomona, Upland, Montclair, Rancho Cucamonga or nearby Southern California communities, they can call ${contact.phone}, email ${contact.email} or use the contact form at ${SITE_URL}/#contact.
+Call or text ${contact.phone}, email ${contact.email}, or use the contact form at ${SITE_URL}/#contact.
 `;
 }
 
@@ -451,11 +491,11 @@ function webManifest() {
 const HEAD_MARK = /<!--\s*seo:head\s*-->[\s\S]*?<!--\s*\/seo:head\s*-->|<!--\s*seo:head\s*-->/;
 const BODY_MARK = /<!--\s*seo:body\s*-->[\s\S]*?<!--\s*\/seo:body\s*-->|<!--\s*seo:body\s*-->/;
 
-function render(html: string, route: RouteMeta) {
-  const body = route.path === '/' ? homeFallback() : policyFallback(route);
+function render(html: string, route: RouteMeta | PolicyRoute) {
+  const body = 'page' in route ? policyFallback(route) : homeFallback();
   return html
-    .replace(HEAD_MARK, `<!-- seo:head -->\n${headTags(route)}\n    ${FALLBACK_STYLE}\n    <!-- /seo:head -->`)
-    .replace(BODY_MARK, `<!-- seo:body -->${body}<!-- /seo:body -->`);
+    .replace(HEAD_MARK, () => `<!-- seo:head -->\n${headTags(route)}\n    ${FALLBACK_STYLE}\n    <!-- /seo:head -->`)
+    .replace(BODY_MARK, () => `<!-- seo:body -->${body}<!-- /seo:body -->`);
 }
 
 export function seoPlugin(): Plugin {

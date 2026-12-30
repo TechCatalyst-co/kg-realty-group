@@ -22,7 +22,7 @@ export const HeroSection: React.FC = () => {
             KG Realty Group | Chino Hills, California
           </p>
           <h1 className="max-w-lg text-balance font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-            Your Chino Hills<br />Real Estate Expert
+            Your Chino Hills{' '}<br />Real Estate Expert
           </h1>
           <p className="mt-5 max-w-lg text-pretty text-sm leading-relaxed text-neutral-300 sm:text-base">
             Kevin Gonzalez helps sellers and buyers move forward with clear, personal guidance.
